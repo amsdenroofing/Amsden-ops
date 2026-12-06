@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Amsden Roofing — Field & Ops System</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --border: #475569;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #f59e0b;
+    --accent-dark: #d97706;
+    --green: #10b981;
+    --red: #ef4444;
+    --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+  header {
+    background: #020617;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    background: var(--accent);
+    color: #020617;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .brand h1 { margin: 0; font-size: 17px; }
+  .brand small { color: var(--muted); display: block; font-size: 11px; }
+  .role-bar { display: flex; align-items: center; gap: 8px; }
+  .role-bar label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  select, input, textarea {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    width: 100%;
+  }
+  .role-bar select { width: auto; font-weight: 700; border-color: var(--accent); }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--accent); }
+  .card h3 { margin: 14px 0 8px; font-size: 14px; color: #e2e8f0; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .btn {
+    background: var(--accent);
+    color: #020617;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--accent-dark); }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-green { background: var(--green); color: #020617; }
+  .btn-sm { padding: 7px 11px; font-size: 12px; }
+  .alert {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+  .alert-red { background: rgba(239, 68, 68, 0.16); border: 1px solid var(--red); color: #fecaca; }
+  .alert-green { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--green); color: #a7f3d0; }
+  .alert-amber { background: rgba(245, 158, 11, 0.16); border: 1px solid var(--accent); color: #fde68a; }
+  .kpi {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .kpi span { font-size: 11px; color: var(--muted); display: block; text-transform: uppercase; }
+  .kpi strong { font-size: 20px; display: block; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+  .pill {
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-block;
+  }
+  .pill-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .pill-amber { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+  .pill-red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .photo-item {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .photo-item.done { border-color: var(--green); background: rgba(16, 185, 129, 0.08); }
+  nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #020617;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 4px;
+    z-index: 30;
+  }
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex: 1;
+    max-width: 140px;
+  }
+  nav button.active { color: #020617; background: var(--accent); }
+  nav button.locked { opacity: 0.35; cursor: not-allowed; }
+  .hidden { display: none !important; }
+  .output-box {
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    margin-top: 10px;
+    color: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">AR</div>
+    <div>
+      <h1>Amsden Roofing — Field &amp; Ops Prototype</h1>
+      <small>Idaho DOPL #288-1800 | Payette, ID | (541) 216-2595</small>
+    </div>
+  </div>
+  <div class="role-bar">
+    <label for="roleSelect">Active Role:</label>
+    <select id="roleSelect" onchange="switchRole()">
+      <option value="owner">1. Owner / Admin (Full Access)</option>
+      <option value="estimator">2. Estimator / Closer</option>
+      <option value="crew">3. Crew Lead (Blind Work Order)</option>
+      <option value="setter">4. 1099 Appointment Setter</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <div id="roleBanner" class="alert alert-amber" style="margin-top:0; margin-bottom:14px;"></div>
+
+  <!-- TAB 1: LEADS & INTAKE -->
+  <section id="tab-leads" class="tab-panel">
+    <div class="card">
+      <h2>1. New Lead Intake &amp; Territory Guardrail (Idaho Only)</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label>Setter / Rep Name</label>
+          <input id="leadSetter" placeholder="e.g., Kyle / Kendra / Corey" value="Kyle" />
+        </div>
+        <div class="field">
+          <label>Homeowner Name (Last, First)</label>
+          <input id="leadName" placeholder="e.g., Miller, Sarah" />
+        </div>
+        <div class="field">
+          <label>Phone Number</label>
+          <input id="leadPhone" placeholder="(208) 555-0192" />
+        </div>
+        <div class="field">
+          <label>Street Address</label>
+          <input id="leadStreet" placeholder="412 N 8th St" />
+        </div>
+        <div class="field">
+          <label>City &amp; Zip (Idaho)</label>
+          <input id="leadCity" placeholder="Payette, ID 83661" />
+        </div>
+        <div class="field">
+          <label>State</label>
+          <select id="leadState">
+            <option value="ID">Idaho (ID) — Authorized</option>
+            <option value="OR">Oregon (OR) — Restricted Residential</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Lead Source</label>
+          <select id="leadSource">
+            <option>Door Knock</option>
+            <option>Facebook / Social</option>
+            <option>Google Business / Ads</option>
+            <option>Referral</option>
+            <option>Yard Sign</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Roof / Exterior Project Type</label>
+          <select id="leadType">
+            <option>Architectural Shingle (Malarkey)</option>
+            <option>Standing Seam Metal</option>
+            <option>Exposed-Fastener Metal</option>
+            <option>Single-Ply TPO Low-Slope</option>
+            <option>Leak / Spot Repair</option>
+            <option>Siding / Soffit &amp; Fascia</option>
+            <option>Storm / Insurance Check</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" onclick="addLead()">+ Log Lead to Staging</button>
+      </div>
+      <div id="leadMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Active Pipeline &amp; Lead Staging</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Homeowner</th>
+              <th>City (ID)</th>
+              <th>System</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="leadsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: TAKEOFF & BID CALCULATOR -->
+  <section id="tab-takeoff" class="tab-panel hidden">
+    <div class="card">
+      <h2>2. Field Takeoff &amp; Bid Calculator ($1,500 Floor / 35%+ Margin)</h2>
+      <div class="grid-3">
+        <div class="field">
+          <label>Select Active Job</label>
+          <select id="calcJobSelect" onchange="loadJobIntoCalc()"></select>
+        </div>
+        <div class="field">
+          <label>Measured Squares (Exact)</label>
+          <input type="number" id="calcSq" value="30" min="1" oninput="recalcBid()" />
+        </div>
+        <div class="field">
+          <label>Waste Factor %</label>
+          <select id="calcWaste" onchange="recalcBid()">
+            <option value="1.10">10% (Simple Gable)</option>
+            <option value="1.12" selected>12% (Standard Hip/Valley)</option>
+            <option value="1.15">15% (Cut-Up Roof)</option>
+            <option value="1.18">18% (High Waste / Siding)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Roof System</label>
+          <select id="calcSystem" onchange="recalcBid()">
+            <option value="shingle">Architectural Shingle (Malarkey)</option>
+            <option value="metal_exp">Exposed-Fastener Metal</option>
+            <option value="metal_ss">Standing Seam Metal</option>
+            <option value="tpo">Single-Ply 60-mil TPO</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Predominant Pitch</label>
+          <select id="calcPitch" onchange="recalcBid()">
+            <option value="0">Standard (Up to 6/12)</option>
+            <option value="45">Steep (7/12 – 9/12)</option>
+            <option value="110">Extreme (10/12 – 12/12+)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tear-Off Layers</label>
+          <select id="calcLayers" onchange="recalcBid()">
+            <option value="0">0 Layers (New Construction)</option>
+            <option value="1" selected>1 Layer Tear-Off</option>
+            <option value="2">2 Layers Tear-Off (+$55/SQ)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>OSB Decking Sheets ($85/sheet)</label>
+          <input type="number" id="calcOsb" value="2" min="0" oninput="recalcBid()" />
+        </div>
+        <div class="field">
+          <label>Pipe Boots ($35 ea)</label>
+          <input type="number" id="calcBoots" value="3" min="0" oninput="recalcBid()" />
+        </div>
+        <div class="field">
+          <label>Ridge Vent (Linear Ft)</label>
+          <input type="number" id="calcRidge" value="48" min="0" oninput="recalcBid()" />
+        </div>
+      </div>
+
+      <h3>Insurance Code-Upgrade Supplement Checklist (Idaho IRC)</h3>
+      <div class="grid-2" style="font-size:13px;">
+        <label><input type="checkbox" checked /> IRC R905.2.8.5 — Eave &amp; Rake Metal Drip Edge</label>
+        <label><input type="checkbox" checked /> IRC R905.1.2 — Ice &amp; Water Barrier (24" inside warm wall)</label>
+        <label><input type="checkbox" checked /> IRC R905.2.8.1 — Manufacturer Starter Shingle Course</label>
+        <label><input type="checkbox" checked /> IRC R806.1 — Balanced Ridge &amp; Soffit Attic Ventilation</label>
+      </div>
+
+      <div class="grid-3" style="margin-top:14px;">
+        <div class="kpi">
+          <span>Order Squares (w/ Waste)</span>
+          <strong id="kpiOrderSq">33.6 SQ</strong>
+        </div>
+        <div class="kpi">
+          <span>Homeowner Retail Quote</span>
+          <strong id="kpiRetail" style="color:var(--accent);">$14,850</strong>
+        </div>
+        <div class="kpi" id="kpiMarginBox">
+          <span>Est. Gross Profit Margin</span>
+          <strong id="kpiMargin" style="color:var(--green);">38.4%</strong>
+        </div>
+      </div>
+      <div id="bidFloorAlert"></div>
+
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" onclick="generateProposal()">Generate Client Proposal (Hides Internal Costs)</button>
+        <button class="btn btn-secondary" onclick="generateOutgoingSub()">Outgoing Sub Labor Calculator (For Mark / GCs)</button>
+      </div>
+      <div id="calcOutput" class="output-box hidden"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PRODUCTION & MATERIAL ORDERS -->
+  <section id="tab-orders" class="tab-panel hidden">
+    <div class="card">
+      <h2>3. Material Orders &amp; Crew Blind Work Order</h2>
+      <div class="field" style="max-width:360px; margin-bottom:12px;">
+        <label>Select Job to Dispatch / Order</label>
+        <select id="orderJobSelect" onchange="renderOrderOutputs()"></select>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" onclick="showOrderDoc('shingle')">Shingle Order (Convoy Nampa)</button>
+        <button class="btn btn-secondary" onclick="showOrderDoc('tpo')">Single-Ply TPO Order</button>
+        <button class="btn btn-secondary" onclick="showOrderDoc('metal')">Metal Panel Order (TVS Ontario)</button>
+        <button class="btn btn-green" onclick="showOrderDoc('blind')">Crew Blind Work Order (No Pricing)</button>
+      </div>
+      <div id="orderOutput" class="output-box"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 6-PHOTO CLOSEOUT & WARRANTY GATE -->
+  <section id="tab-closeout" class="tab-panel hidden">
+    <div class="card">
+      <h2>4. Mandatory 6-Photo Closeout &amp; Friday Payout Gate</h2>
+      <div class="field" style="max-width:360px; margin-bottom:12px;">
+        <label>Select Active Job for Closeout</label>
+        <select id="closeoutJobSelect" onchange="renderCloseoutChecklist()"></select>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">
+        Hard Payout Gate: Crew payout stays locked until all 6 timestamp/GPS jobsite photos are verified.
+      </p>
+      <div id="photoChecklist" class="photo-grid"></div>
+      <div id="closeoutGateBanner"></div>
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="generateWarrantyPacket()">Generate 5-Year Warranty &amp; Google Review Packet</button>
+      </div>
+      <div id="warrantyOutput" class="output-box hidden"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: COMPLIANCE & FRIDAY PAYOUT LEDGER -->
+  <section id="tab-finance" class="tab-panel hidden">
+    <div class="card">
+      <h2>5A. Subcontractor &amp; Setter Compliance Gate (Restricted Vault)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Contractor / Rep</th>
+              <th>Role</th>
+              <th>W-9 &amp; 1099</th>
+              <th>GL COI / WC Exempt</th>
+              <th>Dispatch Status</th>
+            </tr>
+          </thead>
+          <tbody id="complianceTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>5B. Friday Payout &amp; 30% Tax Reserve Ledger</h2>
+      <div class="grid-3">
+        <div class="kpi">
+          <span>Total Contract Value</span>
+          <strong id="finGross">$0</strong>
+        </div>
+        <div class="kpi">
+          <span>Direct Job Costs (Mat + Sub)</span>
+          <strong id="finCosts">$0</strong>
+        </div>
+        <div class="kpi">
+          <span>Net Profit</span>
+          <strong id="finNet" style="color:var(--green);">$0</strong>
+        </div>
+        <div class="kpi">
+          <span>30% Tax Reserve Set-Aside</span>
+          <strong id="finTax" style="color:var(--accent);">$0</strong>
+        </div>
+        <div class="kpi">
+          <span>Safe After-Tax Owner Draw</span>
+          <strong id="finDraw" style="color:#38bdf8;">$0</strong>
+        </div>
+      </div>
+      <div style="overflow-x:auto; margin-top:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Job</th>
+              <th>Contract</th>
+              <th>Materials</th>
+              <th>Sub Labor</th>
+              <th>Net Profit</th>
+              <th>30% Tax Reserve</th>
+              <th>6-Photo Gate</th>
+            </tr>
+          </thead>
+          <tbody id="financeTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button id="nav-leads" class="active" onclick="openTab('leads')">1. Leads</button>
+  <button id="nav-takeoff" onclick="openTab('takeoff')">2. Takeoff &amp; Bid</button>
+  <button id="nav-orders" onclick="openTab('orders')">3. Orders / Crew</button>
+  <button id="nav-closeout" onclick="openTab('closeout')">4. 6-Photo Gate</button>
+  <button id="nav-finance" onclick="openTab('finance')">5. Vault &amp; Payout</button>
+</nav>
+
+<script>
+  const state = {
+    role: "owner",
+    activeTab: "leads",
+    jobs: [
+      {
+        id: "JOB-101",
+        name: "Jamison, David",
+        phone: "(208) 555-0144",
+        street: "4805 Bluegrass Ave",
+        city: "Caldwell, ID 83607",
+        stateCode: "ID",
+        source: "Referral",
+        system: "Architectural Shingle (Malarkey)",
+        status: "In Production",
+        sq: 28,
+        waste: 1.12,
+        pitch: 0,
+        layers: 1,
+        osb: 2,
+        boots: 3,
+        ridge: 44,
+        contract: 10075,
+        materials: 3850,
+        subLabor: 2520,
+        photos: [true, true, true, true, false, false]
+      },
+      {
+        id: "JOB-102",
+        name: "Storelli, Rick",
+        phone: "(208) 555-0188",
+        street: "114 W Liberty St",
+        city: "Weiser, ID 83672",
+        stateCode: "ID",
+        source: "Google Business / Ads",
+        system: "Standing Seam Metal",
+        status: "Contract Signed",
+        sq: 32,
+        waste: 1.10,
+        pitch: 45,
+        layers: 1,
+        osb: 3,
+        boots: 4,
+        ridge: 52,
+        contract: 18400,
+        materials: 7400,
+        subLabor: 4160,
+        photos: [false, false, false, false, false, false]
+      },
+      {
+        id: "JOB-103",
+        name: "Meyer, Malinda",
+        phone: "(208) 555-0163",
+        street: "611 Chatham Ct",
+        city: "Fruitland, ID 83619",
+        stateCode: "ID",
+        source: "Door Knock",
+        system: "Architectural Shingle (Malarkey)",
+        status: "Closeout Ready",
+        sq: 24,
+        waste: 1.12,
+        pitch: 0,
+        layers: 1,
+        osb: 0,
+        boots: 2,
+        ridge: 38,
+        contract: 9600,
+        materials: 3300,
+        subLabor: 2160,
+        photos: [true, true, true, true, true, true]
+      }
+    ],
+    compliance: [
+      { name: "Daniel Urzua Alexander Grijalva", role: "Install Crew / Helper", w9: "On File", coi: "WC Exempt Verified", cleared: true },
+      { name: "Kyle", role: "1099 Appointment Setter", w9: "Pending Upload", coi: "City Permit Pending", cleared: false },
+      { name: "Kendra", role: "1099 Appointment Setter", w9: "Pending Upload", coi: "City Permit Pending", cleared: false }
+    ],
+    photoLabels: [
+      "1. Torn-Off Decking & Ice/Water Shield",
+      "2. Underlayment, Drip Edge & Valley Flashing",
+      "3. Pipe Boots & Penetration Sealing",
+      "4. Ridge Vent / Exhaust Ventilation",
+      "5. Front & Rear Finished Elevations",
+      "6. Ground Magnetic Nail Sweep & Clean Yard"
+    ]
+  };
+
+  const rolePermissions = {
+    owner: {
+      tabs: ["leads", "takeoff", "orders", "closeout", "finance"],
+      banner: "Owner / Admin Mode: Full visibility across pipeline, margins, blind work orders, 30% tax reserve, and W-9/COI vault."
+    },
+    estimator: {
+      tabs: ["leads", "takeoff", "orders", "closeout"],
+      banner: "Estimator / Closer Mode: Can log leads, run takeoffs/bids, and issue material orders. Financial/W-9 vault is restricted."
+    },
+    crew: {
+      tabs: ["orders", "closeout"],
+      banner: "Crew Lead Mode: Homeowner pricing & financial ledgers are strictly hidden. Access limited to Blind Work Orders & 6-Photo Closeout."
+    },
+    setter: {
+      tabs: ["leads"],
+      banner: "1099 Appointment Setter Mode: Restricted to Idaho Lead Intake & Territory Guardrail."
+    }
+  };
+
+  function switchRole() {
+    state.role = document.getElementById("roleSelect").value;
+    const perm = rolePermissions[state.role];
+    document.getElementById("roleBanner").textContent = perm.banner;
+
+    ["leads", "takeoff", "orders", "closeout", "finance"].forEach(t => {
+      const btn = document.getElementById("nav-" + t);
+      if (perm.tabs.includes(t)) {
+        btn.classList.remove("locked");
+        btn.disabled = false;
+      } else {
+        btn.classList.add("locked");
+        btn.disabled = true;
+      }
+    });
+
+    if (!perm.tabs.includes(state.activeTab)) {
+      openTab(perm.tabs[0]);
+    } else {
+      renderAll();
+    }
+  }
+
+  function openTab(tab) {
+    if (!rolePermissions[state.role].tabs.includes(tab)) return;
+    state.activeTab = tab;
+    ["leads", "takeoff", "orders", "closeout", "finance"].forEach(t => {
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+    });
+    renderAll();
+  }
+
+  function addLead() {
+    const name = document.getElementById("leadName").value.trim();
+    const phone = document.getElementById("leadPhone").value.trim();
+    const street = document.getElementById("leadStreet").value.trim();
+    const city = document.getElementById("leadCity").value.trim();
+    const stateCode = document.getElementById("leadState").value;
+    const source = document.getElementById("leadSource").value;
+    const system = document.getElementById("leadType").value;
+    const msg = document.getElementById("leadMsg");
+
+    if (stateCode === "OR" || city.toLowerCase().includes("ontario")) {
+      msg.innerHTML = '<div class="alert alert-red">TERRITORY BLOCK: Amsden Roofing cannot solicit or perform residential roofing work in Oregon (Ontario / Malheur County). Lead rejected.</div>';
+      return;
+    }
+    if (!name || !street || !city) {
+      msg.innerHTML = '<div class="alert alert-amber">Please enter Homeowner Name, Street Address, and Idaho City before logging.</div>';
+      return;
+    }
+
+    const newJob = {
+      id: "JOB-" + (101 + state.jobs.length),
+      name,
+      phone: phone || "(208) 555-0100",
+      street,
+      city,
+      stateCode: "ID",
+      source,
+      system,
+      status: "New Lead",
+      sq: 30,
+      waste: 1.12,
+      pitch: 0,
+      layers: 1,
+      osb: 0,
+      boots: 3,
+      ridge: 45,
+      contract: 11500,
+      materials: 4200,
+      subLabor: 2700,
+      photos: [false, false, false, false, false, false]
+    };
+    state.jobs.unshift(newJob);
+    document.getElementById("leadName").value = "";
+    document.getElementById("leadPhone").value = "";
+    document.getElementById("leadStreet").value = "";
+    msg.innerHTML = '<div class="alert alert-green">Lead logged into Idaho Pipeline (' + newJob.id + ' — ' + name + '). Ready for Field Takeoff.</div>';
+    renderAll();
+  }
+
+  function populateSelects() {
+    ["calcJobSelect", "orderJobSelect", "closeoutJobSelect"].forEach(id => {
+      const sel = document.getElementById(id);
+      const prev = sel.value;
+      sel.innerHTML = state.jobs.map((j, idx) => `<option value="${idx}">${j.id} — ${j.name} (${j.city})</option>`).join("");
+      if (prev && state.jobs[prev]) sel.value = prev;
+    });
+  }
+
+  function loadJobIntoCalc() {
+    const j = state.jobs[document.getElementById("calcJobSelect").value || 0];
+    if (!j) return;
+    document.getElementById("calcSq").value = j.sq;
+    document.getElementById("calcWaste").value = j.waste.toFixed(2);
+    document.getElementById("calcPitch").value = j.pitch;
+    document.getElementById("calcLayers").value = j.layers;
+    document.getElementById("calcOsb").value = j.osb;
+    document.getElementById("calcBoots").value = j.boots;
+    document.getElementById("calcRidge").value = j.ridge;
+    recalcBid();
+  }
+
+  function recalcBid() {
+    const sq = parseFloat(document.getElementById("calcSq").value) || 0;
+    const waste = parseFloat(document.getElementById("calcWaste").value) || 1.12;
+    const sys = document.getElementById("calcSystem").value;
+    const pitchAdd = parseFloat(document.getElementById("calcPitch").value) || 0;
+    const layers = parseInt(document.getElementById("calcLayers").value) || 0;
+    const osb = parseInt(document.getElementById("calcOsb").value) || 0;
+    const boots = parseInt(document.getElementById("calcBoots").value) || 0;
+    const ridge = parseInt(document.getElementById("calcRidge").value) || 0;
+
+    const orderSq = +(sq * waste).toFixed(1);
+    const rateMap = { shingle: 395, metal_exp: 485, metal_ss: 625, tpo: 460 };
+    const baseRate = rateMap[sys] || 395;
+    const layerAdd = layers === 2 ? 55 : 0;
+
+    let retail = Math.round(orderSq * (baseRate + pitchAdd + layerAdd) + osb * 85 + boots * 35 + ridge * 6);
+    const floorAlert = document.getElementById("bidFloorAlert");
+    if (retail < 1500) {
+      floorAlert.innerHTML = '<div class="alert alert-red">MOBILIZATION FLOOR ALERT: Calculated quote ($' + retail.toLocaleString() + ') is below Amsden Roofing's $1,500 minimum mobilization floor. Adjusted to $1,500.</div>';
+      retail = 1500;
+    } else {
+      floorAlert.innerHTML = "";
+    }
+
+    const estCost = Math.round(retail * 0.61);
+    const margin = (((retail - estCost) / retail) * 100).toFixed(1);
+
+    document.getElementById("kpiOrderSq").textContent = orderSq + " SQ";
+    document.getElementById("kpiRetail").textContent = "$" + retail.toLocaleString();
+    document.getElementById("kpiMargin").textContent = margin + "%";
+    document.getElementById("kpiMarginBox").classList.toggle("hidden", state.role !== "owner");
+
+    const j = state.jobs[document.getElementById("calcJobSelect").value || 0];
+    if (j) {
+      j.sq = sq;
+      j.waste = waste;
+      j.osb = osb;
+      j.boots = boots;
+      j.ridge = ridge;
+      j.contract = retail;
+      j.materials = Math.round(estCost * 0.58);
+      j.subLabor = Math.round(estCost * 0.42);
+    }
+  }
+
+  function generateProposal() {
+    const j = state.jobs[document.getElementById("calcJobSelect").value || 0];
+    const out = document.getElementById("calcOutput");
+    out.classList.remove("hidden");
+    out.textContent =
+`AMSDEN ROOFING — CLIENT PROPOSAL SUMMARY
+Licensed & Insured Idaho Contractor (DOPL #288-1800) | (541) 216-2595
+------------------------------------------------------------
+Client: ${j.name}
+Property: ${j.street}, ${j.city}
+Roofing System: ${j.system} (${j.sq} Measured SQ)
+Scope Includes:
+- Full tear-off & haul-off to clean decking (${j.osb} OSB sheets budgeted)
+- Ice & water shield, synthetic underlayment & 28GA metal drip edge
+- New pipe boots (${j.boots}), step/valley flashing & ridge vent (${j.ridge} LF)
+- Full magnetic nail sweep & 5-Year Amsden Workmanship Warranty
+
+TOTAL INVESTMENT: $${j.contract.toLocaleString()}.00
+(Internal material & labor breakdowns excluded per company standard)`;
+  }
+
+  function generateOutgoingSub() {
+    const j = state.jobs[document.getElementById("calcJobSelect").value || 0];
+    const subTotal = Math.max(1500, j.sq * 310 + j.osb * 45);
+    const out = document.getElementById("calcOutput");
+    out.classList.remove("hidden");
+    out.textContent =
+`OUTGOING SUBCONTRACT LABOR QUOTE (FOR MARK / HIRING GC)
+Subcontractor: Amsden Roofing | DOPL #288-1800 | WC Sole-Proprietor Exempt
+------------------------------------------------------------
+Project: ${j.street}, ${j.city} (${j.sq} SQ)
+Labor-Only Rate ($310/SQ Tear-Off & Install): $${(j.sq * 310).toLocaleString()}.00
+Decking Replacement (${j.osb} sheets @ $45/sheet): $${(j.osb * 45).toLocaleString()}.00
+TOTAL SUBCONTRACT LABOR QUOTE: $${subTotal.toLocaleString()}.00
+Terms: $1,500 min mobilization | GC supplies materials & dumpster | Net 7 / Friday`;
+  }
+
+  let currentOrderType = "shingle";
+  function showOrderDoc(type) {
+    currentOrderType = type;
+    renderOrderOutputs();
+  }
+
+  function renderOrderOutputs() {
+    const j = state.jobs[document.getElementById("orderJobSelect").value || 0];
+    if (!j) return;
+    const orderSq = Math.ceil(j.sq * j.waste);
+    const out = document.getElementById("orderOutput");
+
+    if (currentOrderType === "shingle") {
+      out.textContent =
+`CONVOY SUPPLY (NAMPA) — SHINGLE MATERIAL ORDER
+Job / PO: ${j.name} — ${j.street}, ${j.city}
+Delivery: Rooftop Conveyor Drop | Contact: Corey Amsden (541) 216-2595
+------------------------------------------------------------
+- Architectural Shingles (Malarkey): ${orderSq * 3} Bundles (${orderSq} SQ)
+- Starter Strip Shingles: ${Math.ceil(orderSq / 10)} Bundles
+- Hip & Ridge Cap Shingles: ${Math.ceil(j.ridge / 25) + 1} Bundles
+- Ice & Water Shield (2 SQ roll): ${Math.max(2, Math.ceil(orderSq / 12))} Rolls
+- Synthetic Underlayment (10 SQ roll): ${Math.ceil(orderSq / 10)} Rolls
+- 28GA Drip Edge (10 ft): ${Math.ceil(orderSq * 0.8)} Sticks
+- Pipe Boots (1.5"-3"): ${j.boots} Each | Ridge Vent: ${j.ridge} LF
+- OSB Sheathing (7/16"): ${j.osb} Sheets | 1-1/4" Coil Nails: ${Math.ceil(orderSq / 15)} Boxes`;
+    } else if (currentOrderType === "tpo") {
+      out.textContent =
+`SINGLE-PLY 60-MIL TPO MATERIAL ORDER
+Job / PO: ${j.name} — ${j.street}, ${j.city}
+------------------------------------------------------------
+- 60-mil Reinforced TPO Membrane (10'x100' = 10 SQ): ${Math.ceil(orderSq / 10)} Rolls
+- 1/2" High-Density Polyiso / DensDeck (4'x8'): ${Math.ceil((orderSq * 100) / 32)} Boards
+- 24GA TPO-Clad Drip Edge / Scupper Metal: ${Math.ceil(orderSq * 0.7)} Sticks
+- Low-VOC TPO Bonding Adhesive + Seam Cleaner: ${Math.ceil(orderSq / 10)} Pails / 2 Cans
+- 2" Seam Plates + #15 Heavy-Duty Screws: ${Math.ceil(orderSq / 10)} Boxes
+- Molded Split Pipe Boots: ${j.boots} Each | T-Joint Patches & Cut-Edge Sealant: 1 Box / 3 Tubes`;
+    } else if (currentOrderType === "metal") {
+      out.textContent =
+`TREASURE VALLEY STEEL (ONTARIO) — METAL ORDER FORM
+Job / PO: ${j.name} — ${j.street}, ${j.city}
+Note: Verify physical eave-to-ridge panel lengths prior to fabrication.
+------------------------------------------------------------
+- Architectural / Exposed-Fastener Panels: ${orderSq} SQ Coverage
+- Custom Ridge Cap, Eave Trim, Rake/Gable & Valley Flashing: Per Takeoff
+- Synthetic High-Temp Underlayment: ${Math.ceil(orderSq / 10)} Rolls
+- Pipe Boots (High-Temp Silicone): ${j.boots} Each | Closures & Color-Matched Screws`;
+    } else {
+      out.textContent =
+`CREW BLIND WORK ORDER (STRICTLY NO HOMEOWNER PRICING)
+Job ID: ${j.id} | Property: ${j.street}, ${j.city}
+System: ${j.system} | Scope: ${j.sq} SQ | OSB: ${j.osb} Sheets | Boots: ${j.boots} | Ridge: ${j.ridge} LF
+------------------------------------------------------------
+INSTRUCTIONS:
+1. Verify materials on-site match list above before tear-off.
+2. Install to Idaho IRC code & manufacturer nailing pattern.
+3. Capture all 6 mandatory GPS/timestamp closeout photos before leaving site.
+4. Complete full magnetic nail sweep around perimeter & driveway.`;
+    }
+  }
+
+  function renderCloseoutChecklist() {
+    const j = state.jobs[document.getElementById("closeoutJobSelect").value || 0];
+    if (!j) return;
+    const container = document.getElementById("photoChecklist");
+    container.innerHTML = state.photoLabels.map((label, idx) => {
+      const checked = j.photos[idx];
+      return `
+        <div class="photo-item ${checked ? "done" : ""}">
+          <div>
+            <div style="font-size:13px; font-weight:700;">${label}</div>
+            <small style="color:var(--muted);">${checked ? "Verified w/ Timestamp & GPS" : "Required before Friday payout"}</small>
+          </div>
+          <button class="btn btn-sm ${checked ? "btn-green" : "btn-secondary"}" onclick="togglePhoto(${idx})">
+            ${checked ? "Uploaded ✓" : "Upload Photo"}
+          </button>
+        </div>`;
+    }).join("");
+
+    const allDone = j.photos.every(Boolean);
+    const gate = document.getElementById("closeoutGateBanner");
+    if (allDone) {
+      j.status = "Ready for Friday Payout";
+      gate.innerHTML = '<div class="alert alert-green">PAYOUT GATE UNLOCKED: All 6 completion photos verified for ' + j.name + '. Cleared for Friday payout & warranty issue.</div>';
+    } else {
+      const rem = j.photos.filter(p => !p).length;
+      gate.innerHTML = '<div class="alert alert-red">PAYOUT LOCKED: ' + rem + ' of 6 mandatory completion photos still missing for ' + j.name + '.</div>';
+    }
+    renderTables();
+  }
+
+  function togglePhoto(idx) {
+    const j = state.jobs[document.getElementById("closeoutJobSelect").value || 0];
+    if (!j) return;
+    j.photos[idx] = !j.photos[idx];
+    renderCloseoutChecklist();
+  }
+
+  function generateWarrantyPacket() {
+    const j = state.jobs[document.getElementById("closeoutJobSelect").value || 0];
+    const out = document.getElementById("warrantyOutput");
+    out.classList.remove("hidden");
+    out.textContent =
+`AMSDEN ROOFING — 5-YEAR WORKMANSHIP WARRANTY & CLOSEOUT PACKET
+Homeowner: ${j.name} | Property: ${j.street}, ${j.city}
+System Installed: ${j.system} | Idaho DOPL #288-1800 | (541) 216-2595
+------------------------------------------------------------
+1. 6-Photo Installation Verification: ${j.photos.every(Boolean) ? "COMPLETE (6/6 Verified)" : "PENDING PHOTOS"}
+2. 5-Year Workmanship Guarantee: Amsden Roofing warrants installation workmanship against leaks caused by installation defects for 5 years from completion.
+3. Google Review Request: Thank you for choosing Amsden Roofing! Please share your 5-star experience on our Google Business Profile.`;
+  }
+
+  function renderTables() {
+    document.getElementById("leadsTableBody").innerHTML = state.jobs.map((j, idx) => `
+      <tr>
+        <td><strong>${j.name}</strong><br><small style="color:var(--muted);">${j.phone}</small></td>
+        <td>${j.city}</td>
+        <td>${j.system}</td>
+        <td>${j.source}</td>
+        <td><span class="pill ${j.status === "Ready for Friday Payout" ? "pill-green" : "pill-amber"}">${j.status}</span></td>
+        <td><button class="btn btn-sm btn-secondary" onclick="jumpToTakeoff(${idx})">Takeoff</button></td>
+      </tr>
+    `).join("");
+
+    document.getElementById("complianceTableBody").innerHTML = state.compliance.map((c, idx) => `
+      <tr>
+        <td><strong>${c.name}</strong></td>
+        <td>${c.role}</td>
+        <td>${c.w9}</td>
+        <td>${c.coi}</td>
+        <td>
+          <button class="btn btn-sm ${c.cleared ? "btn-green" : "btn-secondary"}" onclick="toggleCompliance(${idx})">
+            ${c.cleared ? "Cleared ✓" : "Hold — Click to Verify"}
+          </button>
+        </td>
+      </tr>
+    `).join("");
+
+    let gross = 0, costs = 0;
+    document.getElementById("financeTableBody").innerHTML = state.jobs.map(j => {
+      const jobCost = j.materials + j.subLabor;
+      const net = j.contract - jobCost;
+      const tax = net > 0 ? Math.round(net * 0.30) : 0;
+      gross += j.contract;
+      costs += jobCost;
+      const done = j.photos.every(Boolean);
+      return `
+        <tr>
+          <td><strong>${j.name}</strong></td>
+          <td>$${j.contract.toLocaleString()}</td>
+          <td>$${j.materials.toLocaleString()}</td>
+          <td>$${j.subLabor.toLocaleString()}</td>
+          <td style="color:var(--green); font-weight:700;">$${net.toLocaleString()}</td>
+          <td style="color:var(--accent);">$${tax.toLocaleString()}</td>
+          <td><span class="pill ${done ? "pill-green" : "pill-red"}">${done ? "Unlocked" : "Locked"}</span></td>
+        </tr>`;
+    }).join("");
+
+    const netTotal = gross - costs;
+    const taxTotal = netTotal > 0 ? Math.round(netTotal * 0.30) : 0;
+    document.getElementById("finGross").textContent = "$" + gross.toLocaleString();
+    document.getElementById("finCosts").textContent = "$" + costs.toLocaleString();
+    document.getElementById("finNet").textContent = "$" + netTotal.toLocaleString();
+    document.getElementById("finTax").textContent = "$" + taxTotal.toLocaleString();
+    document.getElementById("finDraw").textContent = "$" + (netTotal - taxTotal).toLocaleString();
+  }
+
+  function jumpToTakeoff(idx) {
+    if (!rolePermissions[state.role].tabs.includes("takeoff")) return;
+    openTab("takeoff");
+    document.getElementById("calcJobSelect").value = idx;
+    loadJobIntoCalc();
+  }
+
+  function toggleCompliance(idx) {
+    state.compliance[idx].cleared = !state.compliance[idx].cleared;
+    if (state.compliance[idx].cleared) {
+      state.compliance[idx].w9 = "On File";
+      state.compliance[idx].coi = "Verified";
+    }
+    renderTables();
+  }
+
+  function renderAll() {
+    populateSelects();
+    renderTables();
+    recalcBid();
+    renderOrderOutputs();
+    renderCloseoutChecklist();
+  }
+
+  switchRole();
+</script>
+</body>
+</html>
